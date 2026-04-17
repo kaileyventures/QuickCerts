@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Printable Certificate Template — Pure HTML CSS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@300;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #e8e0d0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    min-height: 100vh;
+  }
+
+  /* ── Controls (hidden on print) ── */
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 980px;
+    align-items: center;
+  }
+  .ctrl-btn, .ctrl-select {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 50px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all .2s;
+    outline: none;
+  }
+  .ctrl-select {
+    background: #5c4322;
+    color: #f5f0e8;
+    appearance: auto;
+    border-right: 12px solid transparent;
+  }
+  .btn-print { background: #2a1f14; color: #f5f0e8; }
+  .btn-print:hover { background: #3d2e1a; transform: translateY(-2px); }
+  .btn-upload { background: #4a5d23; color: #f5f0e8; }
+  .btn-upload:hover { background: #3b4a1c; transform: translateY(-2px); }
+  .btn-action { background: #5c4322; color: #f5f0e8; }
+  .btn-action:hover { background: #7a5a2e; transform: translateY(-2px); }
+  .btn-danger { background: #8e2b2b; color: #f5f0e8; }
+  .btn-danger:hover { background: #6b1f1f; transform: translateY(-2px); }
+  .btn-classic  { background: #f5f0e8; color: #2a1f14; border: 1px solid #c8b89a; }
+  .btn-dark     { background: #1a1a2e; color: #c8b8a2; border: 1px solid #2a2a45; }
+  .btn-gold     { background: #1a1205; color: #c9a84c; border: 1px solid #c9a84c; }
+  .ctrl-btn:hover:not(.ctrl-select) { transform: translateY(-2px); }
+
+  .help-text {
+    width: 100%;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #6b5b45;
+    margin-top: -20px;
+  }
+
+  /* ── Certificate wrapper ── */
+  .cert-wrap {
+    width: 100%;
+    max-width: 860px;
+    aspect-ratio: 1.414 / 1; 
+    position: relative;
+  }
+
+  /* ── CLASSIC THEME ── */
+  .cert {
+    width: 100%;
+    height: 100%;
+    background: #faf6ed;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 60px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,.2), 0 2px 8px rgba(0,0,0,.1);
+  }
+
+  .cert::before {
+    content: '';
+    position: absolute;
+    inset: 16px;
+    border: 2px solid #9a7a50;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .cert::after {
+    content: '';
+    position: absolute;
+    inset: 22px;
+    border: 1px solid #c8a87a;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .corner {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    z-index: 1;
+  }
+  .corner svg { width: 100%; height: 100%; }
+  .corner-tl { top: 10px; left: 10px; }
+  .corner-tr { top: 10px; right: 10px; transform: scaleX(-1); }
+  .corner-bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+  .corner-br { bottom: 10px; right: 10px; transform: scale(-1); }
+
+  /* ── Editable elements styling ── */
+  [contenteditable="true"] {
+    outline: none;
+    transition: background 0.2s;
+  }
+  [contenteditable="true"]:hover, [contenteditable="true"]:focus {
+    background: rgba(154, 122, 80, 0.1);
+    border-radius: 4px;
+  }
+
+  /* ── Certificate content ── */
+  .cert-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    width: 100%;
+  }
+
+  .cert-org {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(10px, 1.5vw, 14px);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #8a6a30;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .cert-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(22px, 4.5vw, 46px);
+    font-weight: 700;
+    color: #2a1f0a;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    line-height: 1;
+    display: block;
+  }
+
+  .cert-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(13px, 1.8vw, 18px);
+    color: #6b5020;
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .cert-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    margin: 16px 0;
+  }
+  .cert-divider::before, .cert-divider::after {
+    content: ''; flex: 1; max-width: 120px; height: 1px;
+    background: linear-gradient(90deg, transparent, #9a7a50);
+  }
+  .cert-divider::after { background: linear-gradient(90deg, #9a7a50, transparent); }
+  .cert-divider span { color: #9a7a50; font-size: 20px; }
+
+  .cert-presented {
+    font-size: clamp(11px, 1.4vw, 14px);
+    color: #8a7a60; letter-spacing: 2px;
+    text-transform: uppercase; font-family: 'Cinzel', serif;
+    margin-bottom: 12px; display: block;
+  }
+
+  .cert-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 5.5vw, 58px);
+    font-weight: 300; font-style: italic;
+    color: #1a1005; line-height: 1.1; margin: 12px 0;
+    text-shadow: 1px 1px 0 rgba(154,122,80,.15);
+    display: block;
+  }
+
+  .cert-for {
+    font-size: clamp(11px, 1.3vw, 13px);
+    color: #8a7a60; letter-spacing: 2px;
+    text-transform: uppercase; font-family: 'Cinzel', serif;
+    margin-bottom: 8px; margin-top: 12px; display: block;
+  }
+
+  .cert-course {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(14px, 2vw, 20px); font-weight: 600;
+    color: #2a1f0a; margin-bottom: 8px; display: block;
+  }
+
+  .cert-detail {
+    font-size: clamp(11px, 1.3vw, 13px);
+    color: #9a8a70; letter-spacing: 1px;
+    margin-bottom: 28px; display: block;
+  }
+
+  .cert-sigs {
+    display: flex; justify-content: space-around; width: 100%; margin-top: 8px; gap: 20px;
+  }
+  .sig-block {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px;
+  }
+  .sig-line {
+    width: 130px; height: 1px; background: #9a7a50; margin-bottom: 6px;
+  }
+  .sig-person {
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(14px, 1.8vw, 18px); color: #2a1f0a;
+  }
+  .sig-title {
+    font-family: 'Cinzel', serif; font-size: clamp(8px, 1vw, 10px); letter-spacing: 1.5px; text-transform: uppercase; color: #9a8a70;
+  }
+
+  /* ── Master Transform Wrappers ── */
+  .draggable-wrapper {
+    position: absolute;
+    z-index: 10;
+    transform-origin: center center;
+    border: 2px dashed transparent;
+  }
+  .draggable-wrapper:hover { border-color: #9a7a50; }
+  
+  .drag-handle {
+    position: absolute; top: -16px; left: 0; right: 0; height: 16px;
+    background: rgba(154, 122, 80, 0.8); color: #fff; font-size: 8px;
+    text-align: center; line-height: 16px; cursor: grab; opacity: 0;
+    font-family: 'DM Mono', monospace; z-index: 11;
+  }
+  
+  .scale-handle {
+    position: absolute; bottom: -12px; right: -12px; width: 24px; height: 24px;
+    background: #4a5d23; color: #fff; font-size: 14px; text-align: center; line-height: 24px;
+    cursor: nwse-resize; opacity: 0; border-radius: 50%; z-index: 12;
+  }
+
+  .rotate-handle {
+    position: absolute; bottom: -12px; left: -12px; width: 24px; height: 24px;
+    background: #2a1f14; color: #fff; font-size: 14px; text-align: center; line-height: 24px;
+    cursor: crosshair; opacity: 0; border-radius: 50%; z-index: 12;
+  }
+
+  .draggable-wrapper:hover .drag-handle, 
+  .draggable-wrapper:hover .scale-handle,
+  .draggable-wrapper:hover .rotate-handle { opacity: 1; }
+  
+  .drag-handle:active { cursor: grabbing; }
+
+  .draggable-wrapper::after {
+    content: 'Dbl-click delete'; position: absolute; bottom: -30px; left: 0; right: 0;
+    background: rgba(231, 76, 60, 0.9); color: white; font-family: 'DM Mono', monospace;
+    font-size: 8px; text-align: center; padding: 2px; opacity: 0; pointer-events: none; z-index: 11;
+  }
+  .draggable-wrapper:hover::after { opacity: 1; }
+
+  .draggable-wrapper img {
+    display: block; pointer-events: none; max-width: 300px;
+  }
+
+  .custom-text-node {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px; color: inherit; white-space: nowrap;
+    outline: none; padding: 4px 8px;
+  }
+
+  /* ── Themes ── */
+  .cert.theme-dark { background: linear-gradient(135deg, #0d0d1a 0%, #1a1225 50%, #0d1520 100%); color: #e8deff; }
+  .cert.theme-dark::before { border-color: #4a3a7a; }
+  .cert.theme-dark::after  { border-color: rgba(74,58,122,.4); }
+  .cert.theme-dark .cert-title  { color: #e8deff; }
+  .cert.theme-dark .cert-org    { color: #a78bfa; }
+  .cert.theme-dark .cert-subtitle  { color: #9984c8; }
+  .cert.theme-dark .cert-name   { color: #f0ecff; text-shadow: 0 0 20px rgba(167,139,250,.2); }
+  .cert.theme-dark .cert-course { color: #c4b5fd; }
+  .cert.theme-dark .cert-presented, .cert.theme-dark .cert-for, .cert.theme-dark .cert-detail  { color: #6a5a9a; }
+  .cert.theme-dark .cert-divider span { color: #4a3a7a; }
+  .cert.theme-dark .cert-divider::before { background: linear-gradient(90deg, transparent, #4a3a7a); }
+  .cert.theme-dark .cert-divider::after  { background: linear-gradient(90deg, #4a3a7a, transparent); }
+  .cert.theme-dark .sig-line  { background: #4a3a7a; }
+  .cert.theme-dark .sig-person { color: #e8deff; }
+  .cert.theme-dark .sig-title { color: #5a4a8a; }
+  .cert.theme-dark .corner svg path { stroke: #4a3a7a; }
+
+  .cert.theme-gold { background: radial-gradient(ellipse at center, #1c1505 0%, #0d0b02 100%); color: #fdeac2; }
+  .cert.theme-gold::before { border-color: #c9a84c; }
+  .cert.theme-gold::after  { border-color: rgba(201,168,76,.3); }
+  .cert.theme-gold .cert-title  { color: #f5d78e; }
+  .cert.theme-gold .cert-org    { color: #c9a84c; }
+  .cert.theme-gold .cert-subtitle  { color: #a88a38; }
+  .cert.theme-gold .cert-name   { color: #fdeac2; text-shadow: 0 0 20px rgba(201,168,76,.2); }
+  .cert.theme-gold .cert-course { color: #e8c97a; }
+  .cert.theme-gold .cert-presented, .cert.theme-gold .cert-for, .cert.theme-gold .cert-detail { color: #6a5a25; }
+  .cert.theme-gold .cert-divider span { color: #c9a84c; }
+  .cert.theme-gold .cert-divider::before { background: linear-gradient(90deg, transparent, #c9a84c); }
+  .cert.theme-gold .cert-divider::after  { background: linear-gradient(90deg, #c9a84c, transparent); }
+  .cert.theme-gold .sig-line  { background: #c9a84c; }
+  .cert.theme-gold .sig-person { color: #fdeac2; }
+  .cert.theme-gold .sig-title { color: #7a6a30; }
+  .cert.theme-gold .corner svg path { stroke: #c9a84c; }
+
+  /* ── BRANDED FOOTER ── */
+  .am-credit {
+    display: flex; align-items: center; justify-content: center; padding: 14px 24px;
+    background: #2a1f14; border-radius: 14px; font-size: 11px; color: #8a7a60;
+    max-width: 860px; width: 100%; font-family: 'DM Mono', monospace;
+  }
+  .am-credit a.brand { 
+    font-family: 'Manrope', sans-serif; text-decoration: none; color: #c8a870; 
+    display: inline-flex; letter-spacing: 1px; margin-left: 6px; transition: color 0.2s; 
+  }
+  .am-credit a.brand:hover { color: #f5d78e; }
+  .am-credit a.brand b { font-weight: 700; }
+  .am-credit a.brand span { font-weight: 300; }
+
+  /* ── PRINT OPTIMIZATION ── */
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    body { padding: 0; margin: 0; background: #fff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .controls, .help-text, .am-credit { display: none !important; }
+    .cert-wrap { width: 297mm; height: 210mm; max-width: none; aspect-ratio: auto; margin: 0 auto; }
+    .cert { box-shadow: none; border: none; }
+    [contenteditable="true"] { background: transparent !important; }
+    .draggable-wrapper { border: none !important; cursor: default !important; }
+    .draggable-wrapper::after, .drag-handle, .rotate-handle, .scale-handle { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button class="ctrl-btn btn-classic" onclick="setTheme('')">📜 Classic</button>
+  <button class="ctrl-btn btn-dark"    onclick="setTheme('theme-dark')">🌙 Dark</button>
+  <button class="ctrl-btn btn-gold"    onclick="setTheme('theme-gold')">✨ Gold</button>
+  
+  <input type="file" id="uploadFile" accept="image/png, image/jpeg" style="display: none;">
+  <button class="ctrl-btn btn-upload" onclick="document.getElementById('uploadFile').click()">🖼️ Add Image Object</button>
+  
+  <button class="ctrl-btn btn-action" onclick="addCustomText()">✍️ Add Custom Text</button>
+
+  <input type="file" id="uploadFont" accept=".ttf,.otf,.woff,.woff2" style="display: none;">
+  <button class="ctrl-btn btn-action" onclick="document.getElementById('uploadFont').click()">🔤 Upload Custom Font</button>
+  
+  <select id="fontDropdown" class="ctrl-select" onchange="changeGlobalFont(this.value)">
+    <option value="default">Default Font</option>
+  </select>
+
+  <button class="ctrl-btn btn-print" onclick="window.print()">🖨️ Print PDF</button>
+</div>
+
+<div class="help-text">Tip: Drag top handle to move. Drag green handle (⤡) to scale. Drag black handle (↻) to rotate. Dbl-click to delete.</div>
+
+<div class="cert-wrap">
+  <div class="cert" id="cert">
+    <div class="corner corner-tl"><svg viewBox="0 0 60 60" fill="none"><path d="M8 8 L8 52 M8 8 L52 8 M8 20 L20 8 M8 32 L32 8 M8 44 L44 8" stroke="#9a7a50" stroke-width="1.2" opacity=".6"/><rect x="4" y="4" width="16" height="16" stroke="#9a7a50" stroke-width="1.5" fill="none"/><circle cx="12" cy="12" r="3" fill="#9a7a50" opacity=".5"/></svg></div>
+    <div class="corner corner-tr"><svg viewBox="0 0 60 60" fill="none"><path d="M8 8 L8 52 M8 8 L52 8 M8 20 L20 8 M8 32 L32 8 M8 44 L44 8" stroke="#9a7a50" stroke-width="1.2" opacity=".6"/><rect x="4" y="4" width="16" height="16" stroke="#9a7a50" stroke-width="1.5" fill="none"/><circle cx="12" cy="12" r="3" fill="#9a7a50" opacity=".5"/></svg></div>
+    <div class="corner corner-bl"><svg viewBox="0 0 60 60" fill="none"><path d="M8 8 L8 52 M8 8 L52 8 M8 20 L20 8 M8 32 L32 8 M8 44 L44 8" stroke="#9a7a50" stroke-width="1.2" opacity=".6"/><rect x="4" y="4" width="16" height="16" stroke="#9a7a50" stroke-width="1.5" fill="none"/><circle cx="12" cy="12" r="3" fill="#9a7a50" opacity=".5"/></svg></div>
+    <div class="corner corner-br"><svg viewBox="0 0 60 60" fill="none"><path d="M8 8 L8 52 M8 8 L52 8 M8 20 L20 8 M8 32 L32 8 M8 44 L44 8" stroke="#9a7a50" stroke-width="1.2" opacity=".6"/><rect x="4" y="4" width="16" height="16" stroke="#9a7a50" stroke-width="1.5" fill="none"/><circle cx="12" cy="12" r="3" fill="#9a7a50" opacity=".5"/></svg></div>
+
+    <div class="cert-content">
+      <div class="cert-org" contenteditable="true" spellcheck="false">The Academy of Excellence</div>
+      <div class="cert-title" contenteditable="true" spellcheck="false">Certificate</div>
+      <div class="cert-subtitle" contenteditable="true" spellcheck="false">of Achievement</div>
+      <div class="cert-divider"><span>✦</span></div>
+      <div class="cert-presented" contenteditable="true" spellcheck="false">This certificate is proudly presented to</div>
+      <div class="cert-name" contenteditable="true" spellcheck="false">John Singh Cena</div>
+      <div class="cert-for" contenteditable="true" spellcheck="false">in recognition of outstanding completion of</div>
+      <div class="cert-course" contenteditable="true" spellcheck="false">Advanced Web Development Mastery Program</div>
+      <div class="cert-detail" contenteditable="true" spellcheck="false">320 hours of intensive instruction · Graduated with Distinction · March 2026</div>
+      <div class="cert-divider"><span>✦</span></div>
+
+      <div class="cert-sigs">
+        <div class="sig-block">
+          <div class="sig-line"></div>
+          <div class="sig-person" contenteditable="true" spellcheck="false">Dr. E. Harrison</div>
+          <div class="sig-title" contenteditable="true" spellcheck="false">Director of Studies</div>
+        </div>
+        <div class="sig-block">
+          <div class="sig-line"></div>
+          <div class="sig-person" contenteditable="true" spellcheck="false">Prof. R. Nakamura</div>
+          <div class="sig-title" contenteditable="true" spellcheck="false">Lead Instructor</div>
+        </div>
+        <div class="sig-block">
+          <div class="sig-line"></div>
+          <div class="sig-person" contenteditable="true" spellcheck="false">March 9, 2026</div>
+          <div class="sig-title" contenteditable="true" spellcheck="false">Date of Issue</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="am-credit">
+  Built by <a href="https://kaileyventures.vercel.app" target="_blank" class="brand"><b>KAILEY</b><span>VENTURES</span></a>
+</footer>
+
+<script>
+  let activeCustomFont = 'default';
+  
+  // High-Capacity IndexedDB Initialization for Multiple Fonts
+  const dbName = "KaileyFontVault";
+  let db;
+
+  const request = indexedDB.open(dbName, 1);
+  request.onupgradeneeded = (e) => {
+    db = e.target.result;
+    if (!db.objectStoreNames.contains('fonts')) {
+      db.createObjectStore('fonts', { keyPath: 'id' });
+    }
+  };
+  request.onsuccess = (e) => {
+    db = e.target.result;
+    loadAllSavedFonts();
+  };
+
+  function injectFontCSS(fontId, fontData) {
+    let style = document.createElement('style');
+    style.innerHTML = `@font-face { font-family: '${fontId}'; src: url('${fontData}'); }`;
+    document.head.appendChild(style);
+  }
+
+  function addFontToSelect(fontId, displayName) {
+    const select = document.getElementById('fontDropdown');
+    const option = document.createElement('option');
+    option.value = fontId;
+    option.text = displayName;
+    select.appendChild(option);
+  }
+
+  function loadAllSavedFonts() {
+    const tx = db.transaction('fonts', 'readonly');
+    const req = tx.objectStore('fonts').getAll();
+    req.onsuccess = () => {
+      req.result.forEach(font => {
+        injectFontCSS(font.id, font.data);
+        addFontToSelect(font.id, font.name);
+      });
+    };
+  }
+
+  function changeGlobalFont(fontId) {
+    activeCustomFont = fontId;
+    document.querySelectorAll('.custom-text-node').forEach(node => {
+      node.style.fontFamily = fontId === 'default' ? "'Cormorant Garamond', serif" : `'${fontId}', sans-serif`;
+    });
+  }
+
+  document.getElementById('uploadFont').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const fontId = 'F_' + Date.now();
+        const fontName = file.name.split('.')[0];
+        const fontData = event.target.result;
+        
+        const tx = db.transaction('fonts', 'readwrite');
+        tx.objectStore('fonts').put({ id: fontId, name: fontName, data: fontData });
+        tx.oncomplete = () => {
+          injectFontCSS(fontId, fontData);
+          addFontToSelect(fontId, fontName);
+          document.getElementById('fontDropdown').value = fontId;
+          changeGlobalFont(fontId);
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+    e.target.value = '';
+  });
+
+  function setTheme(theme) {
+    document.getElementById('cert').className = 'cert' + (theme ? ' ' + theme : '');
+  }
+
+  // Master Hardware Transform Engine 
+  function attachTransforms(wrapper) {
+    let scale = 1, rotation = 0;
+    let leftPct = 50, topPct = 50;
+
+    wrapper.style.left = leftPct + "%";
+    wrapper.style.top = topPct + "%";
+    
+    const applyMatrix = () => {
+      wrapper.style.transform = `translate(-50%, -50%) rotate(${rotation}deg) scale(${scale})`;
+    };
+    applyMatrix(); // Initial assignment
+
+    // 1. Drag Engine
+    const dragHandle = wrapper.querySelector('.drag-handle');
+    dragHandle.onmousedown = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      let startX = e.clientX, startY = e.clientY;
+      const parentRect = document.getElementById('cert').getBoundingClientRect();
+
+      const move = (ev) => {
+        let dx = ev.clientX - startX;
+        let dy = ev.clientY - startY;
+        leftPct += (dx / parentRect.width) * 100;
+        topPct += (dy / parentRect.height) * 100;
+        wrapper.style.left = leftPct + "%";
+        wrapper.style.top = topPct + "%";
+        startX = ev.clientX; startY = ev.clientY;
+      };
+      const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    };
+
+    // 2. Vector Scale Engine
+    const scaleHandle = wrapper.querySelector('.scale-handle');
+    scaleHandle.onmousedown = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const rect = wrapper.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      let startDist = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+      let startScale = scale;
+
+      const move = (ev) => {
+        let newDist = Math.hypot(ev.clientX - centerX, ev.clientY - centerY);
+        scale = startScale * (newDist / startDist);
+        applyMatrix();
+      };
+      const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    };
+
+    // 3. Trigonometric Rotation Engine
+    const rotateHandle = wrapper.querySelector('.rotate-handle');
+    rotateHandle.onmousedown = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const rect = wrapper.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      let startAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180 / Math.PI;
+      let startRot = rotation;
+
+      const move = (ev) => {
+        let currentAngle = Math.atan2(ev.clientY - centerY, ev.clientX - centerX) * 180 / Math.PI;
+        rotation = startRot + (currentAngle - startAngle);
+        applyMatrix();
+      };
+      const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    };
+    
+    wrapper.ondblclick = function() { this.remove(); };
+  }
+
+  function addCustomText() {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'draggable-wrapper';
+    
+    wrapper.innerHTML = `
+      <div class="drag-handle">DRAG</div>
+      <div class="rotate-handle">↻</div>
+      <div class="scale-handle">⤡</div>
+      <div class="custom-text-node" contenteditable="true" spellcheck="false">Signature</div>
+    `;
+    
+    if (activeCustomFont !== 'default') {
+      wrapper.querySelector('.custom-text-node').style.fontFamily = `'${activeCustomFont}', sans-serif`;
+    }
+    
+    document.getElementById('cert').appendChild(wrapper);
+    attachTransforms(wrapper);
+  }
+
+  document.getElementById('uploadFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'draggable-wrapper';
+        
+        wrapper.innerHTML = `
+          <div class="drag-handle">DRAG</div>
+          <div class="rotate-handle">↻</div>
+          <div class="scale-handle">⤡</div>
+          <img src="${event.target.result}">
+        `;
+        
+        document.getElementById('cert').appendChild(wrapper);
+        attachTransforms(wrapper);
+      }
+      reader.readAsDataURL(file);
+    }
+    e.target.value = '';
+  });
+</script>
+</body>
+</html>
